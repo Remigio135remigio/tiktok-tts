@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>TikTok Live TTS</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    input, button { padding: 10px; margin: 5px; font-size: 16px; }
+    #logs { max-width: 600px; margin: 20px auto; text-align: left; border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <h2>🎤 TikTok Live con TTS</h2>
+  <p>Ingresa tu nombre de usuario de TikTok (sin @):</p>
+  <input id="username" placeholder="Ej: midirectotiktok">
+  <button onclick="connect()">Conectar</button>
+  <div id="logs"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tiktok-chat-reader@latest/dist/standalone/tiktok-chat-reader.js"></script>
+  <script>
+    let connection;
+
+    function log(msg) {
+      const logs = document.getElementById("logs");
+      logs.innerHTML += msg + "<br>";
+      logs.scrollTop = logs.scrollHeight;
+    }
+
+    function speak(text) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "es-ES"; // Puedes cambiar a "en-US", "es-MX", etc.
+      speechSynthesis.speak(utterance);
+    }
+
+    async function connect() {
+      const username = document.getElementById("username").value.trim();
+      if (!username) {
+        alert("Ingresa un usuario de TikTok");
+        return;
+      }
+
+      connection = new TikTokIOConnection(username);
+
+      connection.connect().then(state => {
+        log("✅ Conectado al live de @" + username);
+      }).catch(err => {
+        log("❌ Error: " + err);
+      });
+
+      connection.on("chat", msg => {
+        const texto = msg.nickname + " dice: " + msg.comment;
+        log(texto);
+        speak(msg.comment); // Lee solo el comentario, no el nombre
+      });
+    }
+  </script>
+</body>
+</html>
